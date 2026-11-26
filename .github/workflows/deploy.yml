@@ -1,0 +1,51 @@
+
+name: Publier Entraineur MCR V0.6 - test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: entraineur-mcr-v06-test-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer les fichiers
+        uses: actions/checkout@v4
+
+      - name: Decompresser la V0.6
+        run: |
+          mkdir -p site
+          unzip -q Entraineur_MCR_V0_6_0_Atelier_Prototype_GitHub_Pages.zip -d site
+          test -f site/index.html
+          test -f site/atelier.js
+          test -f site/app.js
+          test -f site/sw.js
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparer le site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier le site
+        id: deployment
+        uses: actions/deploy-pages@v4
